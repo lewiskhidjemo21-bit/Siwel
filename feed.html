@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Siwel</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:#f0f2f5;
+}
+
+.navbar{
+background:white;
+padding:15px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+box-shadow:0 2px 5px rgba(0,0,0,0.1);
+}
+
+.logo{
+font-size:35px;
+font-weight:bold;
+color:#1877f2;
+}
+
+.profileBtn{
+padding:10px 15px;
+border:none;
+border-radius:20px;
+font-weight:bold;
+}
+
+.container{
+max-width:600px;
+margin:auto;
+padding:15px;
+}
+
+.createPost{
+background:white;
+padding:15px;
+border-radius:10px;
+}
+
+textarea{
+width:100%;
+height:100px;
+margin-top:10px;
+padding:10px;
+border:none;
+border-radius:10px;
+background:#f0f2f5;
+font-size:18px;
+box-sizing:border-box;
+}
+
+.postBtn{
+width:100%;
+padding:14px;
+margin-top:15px;
+background:#1877f2;
+color:white;
+border:none;
+border-radius:10px;
+font-size:18px;
+font-weight:bold;
+}
+
+.post{
+background:white;
+margin-top:20px;
+padding:15px;
+border-radius:10px;
+}
+
+.post img,
+.post video{
+width:100%;
+margin-top:10px;
+border-radius:10px;
+}
+
+.actions{
+display:flex;
+justify-content:space-around;
+margin-top:15px;
+}
+
+.actions button{
+border:none;
+background:none;
+font-weight:bold;
+}
+
+.profilePanel{
+position:fixed;
+top:0;
+right:-100%;
+width:80%;
+height:100%;
+background:white;
+transition:0.3s;
+overflow:auto;
+box-shadow:-2px 0 10px rgba(0,0,0,0.2);
+}
+
+.profilePanel.active{
+right:0;
+}
+
+.profileHeader{
+background:#1877f2;
+padding:20px;
+text-align:center;
+color:white;
+}
+
+..bigAvatar{
+width:100px;
+height:100px;
+border-radius:50%;
+background:white;
+margin:auto;
+background-size:cover;
+background-position:center;
+background-repeat:no-repeat;
+overflow:hidden;
+border:4px solid white;
+}
+
+.closeBtn{
+width:100%;
+padding:12px;
+margin-top:15px;
+background:red;
+color:white;
+border:none;
+border-radius:10px;
+font-weight:bold;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="navbar">
+
+<div class="logo">
+Siwel
+</div>
+
+<button class="profileBtn" onclick="openProfile()">
+Profile
+</button>
+
+</div>
+
+<div class="container">
+
+<div class="createPost">
+
+<textarea id="postText" placeholder="What's on your mind?"></textarea>
+
+<label style="
+display:block;
+margin-top:10px;
+font-weight:bold;
+">
+📷 Choose Photo
+<input
+type="file"
+id="photoInput"
+accept="image/*"
+style="display:block;margin-top:5px;"
+>
+</label>
+
+<label style="
+display:block;
+margin-top:10px;
+font-weight:bold;
+">
+🎥 Choose Video
+<input
+type="file"
+id="videoInput"
+accept="video/*"
+style="display:block;margin-top:5px;"
+>
+</label>
+
+<button class="postBtn" onclick="createPost()">
+Post
+</button>
+
+</div>
+
+<div id="feed"></div>
+
+</div>
+
+<div class="profilePanel" id="profilePanel">
+
+<div class="profileHeader">
+
+<label for="profileInput">
+
+<div class="bigAvatar" id="profileAvatar"></div>
+
+</label>
+
+<input
+type="file"
+id="profileInput"
+accept="image/*"
+hidden
+onchange="changeProfile(event)"
+>
+
+<h2 id="profileName"></h2>
+
+</div>
+
+<div style="padding:15px;">
+
+<h3>Your Photos</h3>
+
+<div id="myPhotos"></div>
+
+<button class="closeBtn" onclick="closeProfile()">
+Close
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+let currentUser = JSON.parse(
+localStorage.getItem(
+localStorage.getItem("currentUser")
+)
+);
+
+let avatar =
+document.getElementById("profileAvatar");
+
+avatar.style.backgroundImage = "none";
+
+setTimeout(()=>{
+
+avatar.style.backgroundImage =
+"url('" + image + "')";
+
+},50);
+
+/* PROFILE PHOTO */
+
+let savedPhoto =
+localStorage.getItem("profilePhoto");
+
+if(savedPhoto){
+
+document.getElementById("profileAvatar")
+.style.backgroundImage =
+"url('" + savedPhoto + "')";
+
+}
+
+/* CHANGE PROFILE */
+
+function changeProfile(event){
+
+let file = event.target.files[0];
+
+if(!file){
+return;
+}
+
+let reader = new FileReader();
+
+reader.onload = function(e){
+
+let image = e.target.result;
+
+localStorage.setItem(
+"profilePhoto",
+image
+);
+
+document.getElementById("profileAvatar")
+.style.backgroundImage =
+"url('" + image + "')";
+
+let photos =
+JSON.parse(
+localStorage.getItem("profilePhotos")
+) || [];
+
+photos.unshift(image);
+
+localStorage.setItem(
+"profilePhotos",
+JSON.stringify(photos)
+);
+
+renderPhotos();
+
+};
+
+reader.readAsDataURL(file);
+
+}
+
+/* RENDER PROFILE PHOTOS */
+
+function renderPhotos(){
+
+let photos =
+JSON.parse(
+localStorage.getItem("profilePhotos")
+) || [];
+
+let box =
+document.getElementById("myPhotos");
+
+box.innerHTML = "";
+
+photos.forEach(photo=>{
+
+box.innerHTML += `
+<div class="post">
+<img src="${photo}">
+</div>
+`;
+
+});
+
+}
+
+/* POSTS */
+
+let posts =
+JSON.parse(
+localStorage.getItem("siwelPosts")
+) || [];
+
+function createPost(){
+
+let text =
+document.getElementById("postText").value;
+
+let photo =
+document.getElementById("photoInput").files[0];
+
+let video =
+document.getElementById("videoInput").files[0];
+
+if(
+text.trim() === "" &&
+!photo &&
+!video
+){
+alert("Write something or choose media");
+return;
+}
+
+if(photo || video){
+
+let reader = new FileReader();
+
+reader.onload = function(e){
+
+savePost(
+text,
+e.target.result,
+photo ? "image" : "video"
+);
+
+};
+
+reader.readAsDataURL(photo || video);
+
+}else{
+
+savePost(text,"","");
+
+}
+
+}
+
+function savePost(text,media,type){
+
+let post = {
+
+id:Date.now(),
+
+username:currentUser.username,
+
+text:text,
+
+media:media,
+
+type:type,
+
+likes:0,
+
+comments:[]
+
+};
+
+posts.unshift(post);
+
+localStorage.setItem(
+"siwelPosts",
+JSON.stringify(posts)
+);
+
+document.getElementById("postText").value = "";
+
+document.getElementById("photoInput").value = "";
+
+document.getElementById("videoInput").value = "";
+
+renderPosts();
+
+}
+
+function renderPosts(){
+
+posts =
+JSON.parse(
+localStorage.getItem("siwelPosts")
+) || [];
+
+let feed =
+document.getElementById("feed");
+
+feed.innerHTML = "";
+
+posts.forEach(post=>{
+
+let media = "";
+
+if(post.type === "image"){
+
+media =
+"<img src='" + post.media + "'>";
+
+}
+
+if(post.type === "video"){
+
+media =
+"<video controls><source src='" + post.media + "'></video>";
+
+}
+
+let comments = "";
+
+post.comments.forEach(comment=>{
+
+comments +=
+"<div style='background:#f0f2f5;padding:10px;margin-top:10px;border-radius:10px;'>" +
+comment +
+"</div>";
+
+});
+
+feed.innerHTML += `
+
+<div class="post">
+
+<h3>${post.username}</h3>
+
+<p>${post.text}</p>
+
+${media}
+
+<div class="actions">
+
+<button onclick="likePost(${post.id})">
+👍 ${post.likes}
+</button>
+
+<button onclick="commentPost(${post.id})">
+💬 ${post.comments.length}
+</button>
+
+<button onclick="sharePost()">
+↗ Share
+</button>
+
+</div>
+
+${comments}
+
+${
+post.username === currentUser.username
+?
+`
+<button
+style="
+width:100%;
+padding:12px;
+margin-top:10px;
+background:red;
+color:white;
+border:none;
+border-radius:10px;
+font-weight:bold;
+"
+onclick="deletePost(${post.id})">
+Delete Post
+</button>
+`
+:
+""
+}
+
+</div>
+
+`;
+
+});
+
+}
+
+/* LIKE */
+
+function likePost(id){
+
+posts.forEach(post=>{
+
+if(post.id === id){
+
+post.likes++;
+
+}
+
+});
+
+localStorage.setItem(
+"siwelPosts",
+JSON.stringify(posts)
+);
+
+renderPosts();
+
+}
+
+/* COMMENT */
+
+function commentPost(id){
+
+let comment =
+prompt("Write comment");
+
+if(!comment){
+return;
+}
+
+posts.forEach(post=>{
+
+if(post.id === id){
+
+post.comments.push(comment);
+
+}
+
+});
+
+localStorage.setItem(
+"siwelPosts",
+JSON.stringify(posts)
+);
+
+renderPosts();
+
+}
+
+/* DELETE */
+
+function deletePost(id){
+
+posts =
+posts.filter(post=>post.id !== id);
+
+localStorage.setItem(
+"siwelPosts",
+JSON.stringify(posts)
+);
+
+renderPosts();
+
+}
+
+/* SHARE */
+
+function sharePost(){
+
+alert("Post shared");
+
+}
+
+/* PROFILE PANEL */
+
+function openProfile(){
+
+document.getElementById("profilePanel")
+.classList.add("active");
+
+}
+
+function closeProfile(){
+
+document.getElementById("profilePanel")
+.classList.remove("active");
+
+}
+
+/* LOAD */
+
+renderPosts();
+
+renderPhotos();
+
+</script>
+
+</body>
+</html>

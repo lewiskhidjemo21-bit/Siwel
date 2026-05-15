@@ -1,0 +1,98 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Siwel</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div class="login-container" id="loginPage">
+
+<h1 class="logo">Siwel</h1>
+
+<div class="login-box">
+
+<input type="text" id="loginPhone" placeholder="Phone number or email">
+
+<input type="password" id="loginPassword" placeholder="Password">
+
+<p id="errorMessage"></p>
+
+<button class="login-btn" onclick="login()">Log In</button>
+
+<hr>
+
+<button class="create-btn" onclick="openSignup()">Create New Account</button>
+
+</div>
+
+</div>
+
+<!-- SIGNUP PAGE -->
+<div class="signup-container hidden" id="signupPage">
+
+<h1 class="signup-logo">Create Account</h1>
+
+<div class="signup-box">
+
+<input type="text" id="username" placeholder="Username">
+
+<div class="dob">
+
+<select id="day">
+<option value="">Date</option>
+</select>
+
+<select id="month">
+<option value="">Month</option>
+</select>
+
+<select id="year">
+<option value="">Year</option>
+</select>
+
+</div>
+
+<input type="text" id="phoneEmail" placeholder="Phone number or email">
+
+<input type="password" id="password" placeholder="Password">
+
+<input type="password" id="confirmPassword" placeholder="Confirm password">
+
+<label class="save-login">
+<input type="checkbox" id="saveInfo">
+Save login information
+</label>
+
+<div class="terms-box">
+
+<h3>Terms & Conditions</h3>
+
+<p>
+By creating a Siwel account you agree to respect all users,
+avoid harmful content, and follow all Siwel community policies.
+</p>
+
+<label>
+<input type="checkbox" id="terms">
+I agree to the terms and conditions
+</label>
+
+</div>
+
+<p id="signupError"></p>
+
+<button class="signup-btn" onclick="createAccount()">Create Account</button>
+
+</div>
+
+</div>
+
+<script src="js/script.js"></script>
+
+</body>
+</html>
