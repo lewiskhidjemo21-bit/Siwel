@@ -1,3 +1,6 @@
+const supabaseUrl = 'https://wrofnbvvuqakdecxjohp.supabase.co'; 
+const supabaseKey = 'sb_publishable_HjdqTTiHDf9m3wIepf3ZRQ_SI_Z638b'; 
+const supabase = supabase.createClient(supabaseUrl, supabaseKey);
 
 for(let i=1;i<=31;i++){
 document.getElementById("day").innerHTML += `<option>${i}</option>`;
